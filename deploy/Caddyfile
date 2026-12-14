@@ -1,0 +1,22 @@
+# Caddy gets and renews free HTTPS certificates by itself. Needs ports 80+443 open and DNS pointing here.
+{
+	email {$ACME_EMAIL}
+}
+
+{$DOMAIN} {
+	encode zstd gzip
+	header {
+		Strict-Transport-Security "max-age=31536000"
+		X-Content-Type-Options nosniff
+		-Server
+	}
+	request_body {
+		max_size 8MB
+	}
+	# Docker: app:4000.  Without Docker (systemd): set UPSTREAM=127.0.0.1:4000
+	reverse_proxy {$UPSTREAM:app:4000}
+}
+
+www.{$DOMAIN} {
+	redir https://{$DOMAIN}{uri} permanent
+}

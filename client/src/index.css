@@ -1,0 +1,20 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+.no-scrollbar::-webkit-scrollbar { display: none; }
+.no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+/* Map price pins (Leaflet divIcon). In the components layer so a brand's bg-* utility can colour the selected pin. */
+@layer components {
+.le-pin { background: none; border: 0; }
+.le-pill {
+  display: inline-block; transform: translate(-50%, -50%); white-space: nowrap;
+  padding: 4px 10px; border-radius: 9999px; font: 700 12px/1.2 system-ui, sans-serif;
+  background: #fff; color: #1c1917; border: 1px solid #d6d3d1; box-shadow: 0 1px 4px rgba(0,0,0,.25);
+  cursor: pointer; transition: transform .12s;
+}
+.le-pill:hover { transform: translate(-50%, -50%) scale(1.06); }
+.le-pill-on { color: #fff; border-color: transparent; transform: translate(-50%, -50%) scale(1.12); box-shadow: 0 0 0 3px rgba(255,255,255,.85), 0 2px 6px rgba(0,0,0,.35); }
+.leaflet-marker-icon:focus-visible .le-pill { outline: 3px solid #0ea5e9; }
+}

@@ -1,0 +1,24 @@
+# No-Docker alternative. Install:  sudo cp lakeside.service /etc/systemd/system/ && sudo systemctl enable --now lakeside
+# Expects the repo at /opt/lakeside (server/ with `npm ci --omit=dev`, client/dist built) and settings in /opt/lakeside/server/.env
+[Unit]
+Description=Lakeside Escapes API
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+User=lakeside
+WorkingDirectory=/opt/lakeside/server
+Environment=NODE_ENV=production TRUST_PROXY=true DB_PATH=/var/lib/lakeside/lakeside.db UPLOAD_DIR=/var/lib/lakeside/uploads BACKUP_DIR=/var/lib/lakeside/backups
+EnvironmentFile=/opt/lakeside/server/.env
+ExecStart=/usr/bin/node src/index.js
+Restart=always
+RestartSec=3
+# Hardening
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=true
+PrivateTmp=true
+ReadWritePaths=/var/lib/lakeside
+
+[Install]
+WantedBy=multi-user.target

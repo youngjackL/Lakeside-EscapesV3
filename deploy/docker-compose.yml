@@ -1,0 +1,26 @@
+# Production stack: the app + Caddy (automatic HTTPS certificates). Run from this folder:
+#   cp .env.example .env   # fill it in
+#   docker compose up -d --build
+services:
+  app:
+    build: { context: .., dockerfile: deploy/Dockerfile, args: { VITE_WHATSAPP_NUMBER: "${WHATSAPP_NUMBER:-254700000000}" } }
+    env_file: .env
+    environment:
+      SITE_URL: https://${DOMAIN}
+      MPESA_CALLBACK_BASE: https://${DOMAIN}
+    volumes: [ "lakeside_data:/data" ]      # database, uploads and local backups live here
+    restart: unless-stopped
+    expose: [ "4000" ]
+
+  caddy:
+    image: caddy:2
+    depends_on: [ app ]
+    ports: [ "80:80", "443:443" ]
+    environment: { DOMAIN: "${DOMAIN}", ACME_EMAIL: "${ACME_EMAIL}" }
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data                     # certificates: keep this volume
+      - caddy_config:/config
+    restart: unless-stopped
+
+volumes: { lakeside_data: {}, caddy_data: {}, caddy_config: {} }
